@@ -59,7 +59,7 @@ jobs:
   image:
     needs: [web, server]
     if: github.event_name != 'pull_request'
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       packages: write
@@ -74,7 +74,7 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: apps/server
-          platforms: linux/arm64
+          platforms: linux/amd64
           push: true
           tags: |
             ${{ env.SERVER_IMAGE }}:${{ github.sha }}
@@ -114,7 +114,7 @@ jobs:
           ssh "$TARGET" "mkdir -p /opt/sites/$SITE/releases/$RELEASE"
           rsync -az --delete dist/ "$TARGET:/opt/sites/$SITE/releases/$RELEASE/"
           scp deploy/docker-compose.yml "$TARGET:/opt/excalidraw/docker-compose.yml"
-          scp deploy/excalidraw.caddy deploy/excalidraw-api.caddy "$TARGET:/opt/caddy-sites/"
+          scp deploy/excalidraw.caddy deploy/excalidraw-api.caddy "$TARGET:/etc/caddy/sites/"
 
       - name: Roll out
         run: |
@@ -130,7 +130,7 @@ jobs:
           ln -sfn releases/$RELEASE current.next
           mv -T current.next current
           ls -1t releases | tail -n +4 | xargs -r -I{} rm -rf releases/{}
-          docker exec perps-v2-caddy-1 caddy reload --config /etc/caddy/Caddyfile
+          sudo /usr/bin/systemctl reload caddy
           docker image prune -f
           docker compose -f /opt/excalidraw/docker-compose.yml ps
           SCRIPT

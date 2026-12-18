@@ -36,16 +36,8 @@ services:
       timeout: 5s
       retries: 6
       start_period: 30s
-    networks:
-      default:
-      perps:
-        aliases: [excalidraw-server]
+    ports: ["127.0.0.1:4000:4000"]
     logging: *logging
-
-networks:
-  perps:
-    name: perps-v2_default
-    external: true
 
 volumes:
   pgdata:
